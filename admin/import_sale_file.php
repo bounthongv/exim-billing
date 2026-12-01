@@ -368,6 +368,7 @@ if (isset($_POST['import'])) {
             }
 
 
+
 // 🎯 ขั้นตอนที่ 4: ย้ายข้อมูลจาก sale_import ไป product_sale (UPSERT)
 // -----------------------------------------------------------------
 
@@ -405,9 +406,10 @@ $sql_sync_update = "UPDATE product_sale ps
         ps.free        = si.Item_Promotion_Code,
         ps.status      = ''
 ";
+/*
 $sync_update_ok = mysqli_query($con, $sql_sync_update);
 $update_sale_count = $sync_update_ok ? mysqli_affected_rows($con) : 0;
-
+*/
 
 
 
@@ -460,9 +462,11 @@ $insert_sale_count = $sync_insert_ok ? mysqli_affected_rows($con) : 0;
 
 
 
+
+
 // 🔍 DEBUG
 echo "<div style='background:#ffe; padding:10px; margin:5px; font-family:monospace;'>";
-echo "DEBUG: UPDATE product_sale " . ($sync_update_ok ? "สำเร็จ" : "ล้มเหลว: " . mysqli_error($con)) . " (แถวที่อัปเดต = $update_sale_count)<br>";
+// echo "DEBUG: UPDATE product_sale " . ($sync_update_ok ? "สำเร็จ" : "ล้มเหลว: " . mysqli_error($con)) . " (แถวที่อัปเดต = $update_sale_count)<br>";
 echo "DEBUG: INSERT product_sale " . ($sync_insert_ok ? "สำเร็จ" : "ล้มเหลว: " . mysqli_error($con)) . " (แถวที่เพิ่มใหม่ = $insert_sale_count)<br>";
 echo "</div>";
 
