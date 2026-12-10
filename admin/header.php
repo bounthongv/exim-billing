@@ -43,7 +43,6 @@
 	  	  menu_header.header_id!='06'
 	  and menu_header.header_id!='05'
 	  and menu_header.header_id!='03'
-	  and menu_header.header_id!='04'
 	  order by  menu_header.header_id");
 
 	while($s=mysqli_fetch_array($sp)){
@@ -80,7 +79,9 @@ $spd = mysqli_query($con, "SELECT menu_user.user_id, menu_list.header_id, menu_u
      WHERE menu_user.user_id = '$user_id' 
        AND menu_header.header_id = '$s[header_id]' 
        AND menu_user.status = 'on' 
-       AND menu_header.header_id NOT IN ('03', '04', '05', '06')");     
+       AND (menu_header.header_id NOT IN ('03', '05', '06','04')
+	 		OR menu_list.list_id IN ('04.016', '04.017'))
+	   ");     
 
 // 2. ล้าง/เตรียมค่า $_SESSION['list_id'] ให้เป็น Array ว่างก่อนวน Loop
 $_SESSION['list_id'] = array();
@@ -94,7 +95,7 @@ $_SESSION['list_id'][$sd['list_id']] = $sd['list_id'];
     // เพิ่มค่า list_id ต่อท้ายใน Array
     $_SESSION['list_id'][] = $sd['list_id'];
 
-    if (in_array($sd['list_id'], ['02.009', '07.001', '07.003'])) { ?>
+    if (in_array($sd['list_id'], ['02.009', '07.001', '07.003', ])) { ?>
 
 
 <?php /*
