@@ -71,11 +71,14 @@ if($select_mode=='1'){
   payment_2.pay_id,
   payment_2.pay_date,
   tb_bank.Bank_Name,
-  tb_bank.Bank_account
+  tb_bank.Bank_account,
+		 bt.bill_total
 		 from  customer_payment
 		 left join customers on customer_payment.customer_id=customers.customer_id
 		 left join payment_2 on customer_payment.sale_id=payment_2.sale_id
 		 left join tb_bank on payment_2.Bank_account=tb_bank.Bank_account
+		 left join (select sale_id, sum(total) as bill_total from product_sale group by sale_id) bt
+		        on customer_payment.sale_id=bt.sale_id
 		 
 		 where 1=1 $btw $r_id $p_id $c_id and customer_payment.payment_type = '1' order by payment_date asc");
 		  if($sp){
@@ -154,12 +157,15 @@ if($select_mode=='1'){
 	<td style="font-family:Times New Roman"><a href="send_tax_receipt.php?sale_id=<?php echo $s['sale_id'];?>"><button type="button" id="<?php echo $row_group['Id'];?>"  onclick="return confirm('ທ່ານຕ້ອງການສົ່ງຂໍ້ມູນນີ້ແທ້ບໍ່ ?')" name="txtedit" class="btn btn-success btn-xs btn_edit"> <i class="fa fa-paper-plane" aria-hidden="true"></i> ກົດສົ່ງ</button></a></td>
 	<td align="center"><button type="button" class="btn btn-success btn-sm edit_Id" id="<?=$s["sale_id"];?>" data-payment_id="<?=$s["payment_id"];?>" >ແກ້ໄຂ</button></td>     
 */ ?>
-<?php if ($__etax_on) { ?>
+<?php if ($__etax_on && (float) @$s['bill_total'] > 0) { ?>
 	<td style="font-family:Times New Roman">
 <botton class="btn btn-warning tax_class" onclick="return confirm('ທ່ານຕ້ອງການອອກໃບບິນອາກອນໃຫ້ບິນນີ້ແທ້ບໍ່ ?')"
         data-sale_id="<?php echo @$s["sale_id"]; ?>"
         >ພິມບິນອາກອນ</botton>
+    <div style="font-size:11px;color:#555;margin-top:2px;">ຍອດບິນ: <?php echo number_format((float) @$s['bill_total'], 0); ?></div>
 </td>
+<?php } elseif ($__etax_on) { ?>
+	<td></td>
 <?php } ?> 
 
 				</tr>

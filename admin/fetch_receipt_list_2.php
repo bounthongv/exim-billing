@@ -156,12 +156,15 @@ if($select_mode=='1'){
 
 				<td align="center"><button type="button" class="btn btn-success btn-sm edit_Id" id="<?=$s["sale_id"];?>" data-payment_id="<?=$s["payment_id"];?>" >ແກ້ໄຂ</button></td>     
 
-<?php if ($__etax_on) { ?>
+<?php if ($__etax_on && (float) @$s['total'] > 0) { ?>
 	<td style="font-family:Times New Roman">
 <botton class="btn btn-warning tax_class" onclick="return confirm('ທ່ານຕ້ອງການອອກໃບບິນອາກອນໃຫ້ບິນນີ້ແທ້ບໍ່ ?')"
         data-sale_id="<?php echo @$s["sale_id"]; ?>"
         >ພິມບິນອາກອນ</botton>
+    <div style="font-size:11px;color:#555;margin-top:2px;">ຍອດບິນ: <?php echo number_format((float) @$s['total'], 0); ?></div>
 </td>
+<?php } elseif ($__etax_on) { ?>
+	<td></td>
 <?php } ?>
 
 

@@ -355,7 +355,7 @@ $has_bg  = file_exists(__DIR__ . '/' . $bg_file);
                 <td class="c-unit"><?php echo tx_h($ln['unit'] !== '' ? $ln['unit'] : '-'); ?></td>
                 <td class="c-qty"><?php echo tx_num($ln['qty'], 3); ?></td>
                 <td class="c-price"><?php echo tx_num($ln['net'] / (($ln['qty'] != 0) ? $ln['qty'] : 1), 2); ?></td>
-                <td class="c-amt"><?php echo tx_num($ln['amount'], 2); ?></td>
+                <td class="c-amt"><?php echo tx_num($ln['net'], 2); ?></td>
             </tr>
             <?php } ?>
         </table>
