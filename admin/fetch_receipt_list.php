@@ -163,7 +163,6 @@ if($select_mode=='1'){
         data-sale_id="<?php echo @$s["sale_id"]; ?>"
         data-pay_id="<?php echo @$s["Id"]; ?>"
         >ພິມບິນອາກອນ</botton>
-    <div style="font-size:11px;color:#555;margin-top:2px;">ຍອດຊຳລະ: <?php echo number_format((float) @$s['amount'], 0); ?></div>
 </td>
 <?php } elseif ($__etax_on) { ?>
 	<td></td>
