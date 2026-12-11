@@ -29,10 +29,24 @@ function tx_num($v, $dec)
     return number_format((float) $v, $dec, '.', ',');
 }
 
+function tx_qty($v)
+{
+    $v = (float) $v;
+    if (abs($v - round($v)) < 0.0000001) {
+        return number_format($v, 0, '.', ',');
+    }
+    return rtrim(rtrim(number_format($v, 3, '.', ','), '0'), '.');
+}
+
 $sale_id = isset($_GET['sale_id']) ? trim((string) $_GET['sale_id']) : '';
 if ($sale_id === '' && isset($_POST['sale_id'])) {
     $sale_id = trim((string) $_POST['sale_id']);
 }
+$pay_row_id = isset($_GET['pay_id']) ? trim((string) $_GET['pay_id']) : '';
+if ($pay_row_id === '' && isset($_POST['pay_id'])) {
+    $pay_row_id = trim((string) $_POST['pay_id']);
+}
+$pay_row_id = preg_match('/^[0-9]*$/', $pay_row_id) ? $pay_row_id : '';
 if ($sale_id === '') {
     echo '<meta charset="utf-8"><p style="font-family:sans-serif;padding:30px">ບໍ່ພົບເລກໃບບິນ.</p>';
     exit;
@@ -117,11 +131,17 @@ $sum_total = round($sum_total, 2);
 $summary_only = ($has_return || count($lines) > 30);
 
 /* ---------- ຍອດເງິນ: ໃຊ້ເລກຈາກ AP_TAX (DB truth) ຖ້າມີ ---------- */
-$q_tax = mysqli_query($con, "SELECT InvoiceNo, InvoiceNo2, invoiceNumber, internalId, issueTime, URL,
-                                    TIN, InvoiceDate, PayerAccountID,
-                                    AmountNet, AmountTax, AmountTotal
-                               FROM AP_TAX_InvList WHERE InvoiceNo='$sid'
-                              ORDER BY Id DESC LIMIT 1");
+$q_tax_sql = "SELECT InvoiceNo, InvoiceNo2, invoiceNumber, internalId, issueTime, URL,
+                        TIN, InvoiceDate, PayerAccountID, PaymentRowId,
+                        AmountNet, AmountTax, AmountTotal
+                   FROM AP_TAX_InvList ";
+if ($pay_row_id !== '') {
+    $q_tax_sql .= "WHERE PaymentRowId='" . mysqli_real_escape_string($con, $pay_row_id) . "'";
+} else {
+    $q_tax_sql .= "WHERE InvoiceNo='$sid'";
+}
+$q_tax_sql .= " ORDER BY Id DESC LIMIT 1";
+$q_tax = mysqli_query($con, $q_tax_sql);
 $tax_inv = $q_tax ? mysqli_fetch_assoc($q_tax) : null;
 
 $taxRate = defined('ETAX_TAX_RATE') ? (float) ETAX_TAX_RATE : 10;
@@ -129,6 +149,10 @@ $sum_tax   = round($sum_total * $taxRate / (100 + $taxRate), 2);
 $sum_net   = round($sum_total - $sum_tax, 2);
 
 $show_net   = $tax_inv ? (float) $tax_inv['AmountNet']   : $sum_net;
+/* ຖ້າໃບບິນນີ້ອອກຕາມຍອດຊຳລະ (ບໍ່ຄຸມຍອດສິນຄ້າຂອງບິນ) → ສະແດງລາຍການລວມດຽວ */
+if ($tax_inv && abs((float) $tax_inv['AmountTotal'] - $sum_total) >= 0.01) {
+    $summary_only = true;
+}
 $show_tax   = $tax_inv ? (float) $tax_inv['AmountTax']   : $sum_tax;
 $show_total = $tax_inv ? (float) $tax_inv['AmountTotal'] : $sum_total;
 
@@ -310,6 +334,7 @@ $has_bg  = file_exists(__DIR__ . '/' . $bg_file);
     <div class="meta">
         ເລກທີ / No. : <?php echo tx_h($invoice_no); ?><br>
         ວັນທີ / Date : <?php echo tx_h($issue_show); ?>
+        <?php if ($pay_row_id !== '') { ?><br>ອ້າງອີງ / Ref : <?php echo tx_h($sale_id); ?> · ຊຳລະ #<?php echo tx_h($pay_row_id); ?><?php } ?>
     </div>
 
     <div class="parties">
@@ -353,7 +378,7 @@ $has_bg  = file_exists(__DIR__ . '/' . $bg_file);
                 <td class="c-no"><?php echo $i; ?></td>
                 <td class="c-desc"><?php echo tx_h($ln['name']); ?></td>
                 <td class="c-unit"><?php echo tx_h($ln['unit'] !== '' ? $ln['unit'] : '-'); ?></td>
-                <td class="c-qty"><?php echo tx_num($ln['qty'], 3); ?></td>
+                <td class="c-qty"><?php echo tx_qty($ln['qty']); ?></td>
                 <td class="c-price"><?php echo tx_num($ln['net'] / (($ln['qty'] != 0) ? $ln['qty'] : 1), 2); ?></td>
                 <td class="c-amt"><?php echo tx_num($ln['net'], 2); ?></td>
             </tr>

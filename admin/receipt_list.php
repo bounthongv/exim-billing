@@ -306,10 +306,12 @@ $(document).on('click', '.edit_Id', function(){
 $(document).on('click', '.tax_class', function(){
 
  var sale_id = $(this).attr("data-sale_id");
+ var pay_id  = $(this).attr("data-pay_id");
 
 
    $('<form action="send_tax_receipt.php" method="POST">' +
         '<input type="hidden" name="sale_id" value="' + sale_id + '">' +
+        '<input type="hidden" name="pay_id" value="' + pay_id + '">' +
     '</form>').appendTo('body').submit();
 
 

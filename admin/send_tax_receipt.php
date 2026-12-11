@@ -48,14 +48,37 @@ if (!defined('ETAX_ENABLED') || !ETAX_ENABLED) {
         '<p>ລະບົບອອກໃບບິນອາກອນ ຍັງບໍ່ໄດ້ເປີດໃຊ້ ໃນເຊີນເວີນີ້ (etax_config.php).</p>', false);
 }
 
-/* ---------- ຮັບເລກບິນ ---------- */
-$sale_id = '';
-if (isset($_POST['sale_id'])) {
-    $sale_id = $_POST['sale_id'];
-} elseif (isset($_GET['sale_id'])) {
-    $sale_id = $_GET['sale_id'];
+/* ---------- ຮັບການຊຳລະ (pay_id = customer_payment.Id) ---------- */
+$pay_row_id = '';
+if (isset($_POST['pay_id'])) {
+    $pay_row_id = $_POST['pay_id'];
+} elseif (isset($_GET['pay_id'])) {
+    $pay_row_id = $_GET['pay_id'];
 }
-$sale_id = trim((string) $sale_id);
+$pay_row_id = trim((string) $pay_row_id);
+
+$pay = null;
+if ($pay_row_id !== '') {
+    if (!preg_match('/^[0-9]+$/', $pay_row_id)) {
+        exim_tax_state('ຂໍ້ມູນບໍ່ຖືກ', '<p>ລະຫັດການຊຳລະ (pay_id) ບໍ່ຖືກຕ້ອງ.</p>', false);
+    }
+    $pay_esc = mysqli_real_escape_string($con, $pay_row_id);
+    $q_pay = mysqli_query($con, "SELECT Id, payment_id, sale_id, payment_date, amount, payment_type
+                                   FROM customer_payment WHERE Id='$pay_esc' LIMIT 1");
+    $pay = $q_pay ? mysqli_fetch_assoc($q_pay) : null;
+    if (!$pay) {
+        exim_tax_state('ບໍ່ພົບການຊຳລະ', '<p>ບໍ່ພົບການຊຳລະເລກທີ ' . exim_tax_h($pay_row_id) . ' ໃນລະບົບ.</p>', false);
+    }
+    $sale_id = trim((string) $pay['sale_id']);
+} else {
+    $sale_id = '';
+    if (isset($_POST['sale_id'])) {
+        $sale_id = $_POST['sale_id'];
+    } elseif (isset($_GET['sale_id'])) {
+        $sale_id = $_GET['sale_id'];
+    }
+    $sale_id = trim((string) $sale_id);
+}
 if ($sale_id === '') {
     exim_tax_state('ບໍ່ພົບເລກໃບບິນ', '<p>ບໍ່ໄດ້ສົ່ງເລກໃບບິນ (sale_id) ມາ.</p>', false);
 }
@@ -148,6 +171,24 @@ foreach ($lines as $ln) {
 }
 $total = round($total, 2);
 
+/* ---------- ອອກໃບບິນຕາມຍອດທີ່ຊຳລະຕົວຈິງ ----------
+   Exim: ລູກຄ້າຊຳລະກ່ອນ ແລ້ວຈຶ່ງຂໍໃບບິນອາກອນ. ຖ້າຍອດຊຳລະນີ້ບໍ່ຄຸມຍອດສິນຄ້າຂອງບິນ
+   (ຊຳລະບາງສ່ວນ/ຊຳລະຫຼາຍບິນ) → ອອກໃບບິນເປັນລາຍການລວມຕາມຍອດທີ່ຊຳລະ. */
+if ($pay) {
+    $pay_amount = round((float) $pay['amount'], 2);
+    if (abs($pay_amount - $total) >= 0.01) {
+        $lines = array(array(
+            'name'   => 'ຂາຍສິນຄ້າ',
+            'unit'   => '-',
+            'qty'    => 1,
+            'price'  => $pay_amount,
+            'amount' => $pay_amount,
+        ));
+        $total = $pay_amount;
+        $has_return_line = false;
+    }
+}
+
 /* ຖ້າມີລາຍການລົບ (ຄືນສິນຄ້າ) ຫຼື ລາຍການຫຼາຍເກີນ 30 → ສົ່ງລາຍການລວມດຽວ
    ເພາະ MOF ບໍ່ຮັບ unitPrice ລົບ (TS20423 Unit price format error) */
 if ($has_return_line || count($lines) > 30) {
@@ -190,9 +231,15 @@ $invoiceNo2 = '';
 $result     = null;
 $deduped    = false;
 
-$q_dup = mysqli_query($con, "SELECT invoiceNumber, internalId, issueTime, URL, InvoiceNo2
-                               FROM AP_TAX_InvList WHERE InvoiceNo='$sid'
-                              ORDER BY Id DESC LIMIT 1");
+if ($pay_row_id !== '') {
+    $q_dup = mysqli_query($con, "SELECT invoiceNumber, internalId, issueTime, URL, InvoiceNo2
+                                   FROM AP_TAX_InvList WHERE PaymentRowId='$pay_esc'
+                                  ORDER BY Id DESC LIMIT 1");
+} else {
+    $q_dup = mysqli_query($con, "SELECT invoiceNumber, internalId, issueTime, URL, InvoiceNo2
+                                   FROM AP_TAX_InvList WHERE InvoiceNo='$sid'
+                                  ORDER BY Id DESC LIMIT 1");
+}
 $dup = $q_dup ? mysqli_fetch_assoc($q_dup) : null;
 if ($dup && trim((string) $dup['invoiceNumber']) !== '') {
     $result = array(
@@ -391,8 +438,8 @@ if ($result !== null) {
         $ins = "INSERT INTO AP_TAX_InvList
                 (InvoiceNo, InvoiceNo2, invoiceNumber, internalId, issueTime, URL,
                  TIN, InvoiceDate, PayerAccountID, InvoiceDescription,
-                 AmountNet, AmountTax, AmountDiscount, AmountTotal)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                 AmountNet, AmountTax, AmountDiscount, AmountTotal, PaymentRowId)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         $st = mysqli_prepare($con, $ins);
         if ($st) {
             $v_inv    = $invoiceNo;
@@ -409,11 +456,12 @@ if ($result !== null) {
             $v_tax    = exim_tax_money($tax);
             $v_disc   = '0.00';
             $v_total  = exim_tax_money($total);
-            mysqli_stmt_bind_param($st, 'ssssssssssssss',
+            $v_payrow = $pay_row_id;
+            mysqli_stmt_bind_param($st, 'sssssssssssssss',
                 $v_inv, $v_inv2, $v_invnum, $v_iid,
                 $v_itime, $v_url,
                 $v_tin, $v_date, $v_buyer, $v_desc,
-                $v_net, $v_tax, $v_disc, $v_total);
+                $v_net, $v_tax, $v_disc, $v_total, $v_payrow);
             $saved = mysqli_stmt_execute($st);
             mysqli_stmt_close($st);
         }
@@ -423,7 +471,8 @@ if ($result !== null) {
 }
 
 if ($saved && trim((string) $result['invoiceNumber']) !== '') {
-    header('Location: print_tax_receipt.php?sale_id=' . urlencode($sale_id));
+    header('Location: print_tax_receipt.php?sale_id=' . urlencode($sale_id)
+        . ($pay_row_id !== '' ? '&pay_id=' . urlencode($pay_row_id) : ''));
     exit;
 }
 

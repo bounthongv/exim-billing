@@ -157,12 +157,13 @@ if($select_mode=='1'){
 	<td style="font-family:Times New Roman"><a href="send_tax_receipt.php?sale_id=<?php echo $s['sale_id'];?>"><button type="button" id="<?php echo $row_group['Id'];?>"  onclick="return confirm('ທ່ານຕ້ອງການສົ່ງຂໍ້ມູນນີ້ແທ້ບໍ່ ?')" name="txtedit" class="btn btn-success btn-xs btn_edit"> <i class="fa fa-paper-plane" aria-hidden="true"></i> ກົດສົ່ງ</button></a></td>
 	<td align="center"><button type="button" class="btn btn-success btn-sm edit_Id" id="<?=$s["sale_id"];?>" data-payment_id="<?=$s["payment_id"];?>" >ແກ້ໄຂ</button></td>     
 */ ?>
-<?php if ($__etax_on && (float) @$s['bill_total'] > 0) { ?>
+<?php if ($__etax_on && (float) @$s['amount'] > 0) { ?>
 	<td style="font-family:Times New Roman">
-<botton class="btn btn-warning tax_class" onclick="return confirm('ທ່ານຕ້ອງການອອກໃບບິນອາກອນໃຫ້ບິນນີ້ແທ້ບໍ່ ?')"
+<botton class="btn btn-warning tax_class" onclick="return confirm('ອອກໃບບິນອາກອນ ຍອດ <?php echo number_format((float) @$s['amount'], 0); ?> ບໍ່ ?')"
         data-sale_id="<?php echo @$s["sale_id"]; ?>"
+        data-pay_id="<?php echo @$s["Id"]; ?>"
         >ພິມບິນອາກອນ</botton>
-    <div style="font-size:11px;color:#555;margin-top:2px;">ຍອດບິນ: <?php echo number_format((float) @$s['bill_total'], 0); ?></div>
+    <div style="font-size:11px;color:#555;margin-top:2px;">ຍອດຊຳລະ: <?php echo number_format((float) @$s['amount'], 0); ?></div>
 </td>
 <?php } elseif ($__etax_on) { ?>
 	<td></td>
