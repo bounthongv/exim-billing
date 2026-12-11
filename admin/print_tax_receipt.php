@@ -175,6 +175,10 @@ if ($qr_url !== '' && file_exists(__DIR__ . '/qrcode/phpqrcode.php')) {
     ob_start();
     @QRcode::svg($qr_url, false, QR_ECLEVEL_M, 4, 0);
     $svg = ob_get_clean();
+    /* QRcode::svg() sets Content-Type: image/svg+xml — put it back to HTML or the
+       whole invoice is served as SVG and Firefox/Chrome abort with an XML tag-mismatch
+       error at the first non-XHTML tag (<link ...>). */
+    header('Content-Type: text/html; charset=utf-8');
     if ($svg !== '' && strpos($svg, '<svg') !== false) {
         $qr_svg = $svg;
     }
