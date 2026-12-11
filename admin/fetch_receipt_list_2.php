@@ -1,5 +1,10 @@
 <?php 
   include("init.php");
+
+/* e-tax: the tax button shows only where this server has an ENABLED etax_config.php */
+$__etax_cfg = dirname(__DIR__) . '/etax_config.php';
+$__etax_on  = false;
+if (is_file($__etax_cfg)) { require_once $__etax_cfg; $__etax_on = (defined('ETAX_ENABLED') && ETAX_ENABLED); }
     /*
    echo $_SESSION['list_id']['07.003'];
    echo $_SESSION['list_id']['02.009'];
@@ -99,6 +104,9 @@ if($select_mode=='1'){
 					<th align="center" >ເລກທີມອບ</th>
 					<th align="center" >ທະນາຄານ</th>
 					<th align="center" >ເລກບັນຊີ</th>
+<?php if ($__etax_on) { ?>
+					<th align="center" >ໃບບິນອາກອນ</th>
+<?php } ?>
                  
                     <th align="center" >ແກ້ໄຂ</th>
                 </tr>
@@ -148,6 +156,13 @@ if($select_mode=='1'){
 
 				<td align="center"><button type="button" class="btn btn-success btn-sm edit_Id" id="<?=$s["sale_id"];?>" data-payment_id="<?=$s["payment_id"];?>" >ແກ້ໄຂ</button></td>     
 
+<?php if ($__etax_on) { ?>
+	<td style="font-family:Times New Roman">
+<botton class="btn btn-warning tax_class" onclick="return confirm('ທ່ານຕ້ອງການອອກໃບບິນອາກອນໃຫ້ບິນນີ້ແທ້ບໍ່ ?')"
+        data-sale_id="<?php echo @$s["sale_id"]; ?>"
+        >ພິມບິນອາກອນ</botton>
+</td>
+<?php } ?>
 
 
 				</tr>

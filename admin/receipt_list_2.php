@@ -305,6 +305,17 @@ $(document).on('click', '.edit_Id', function(){
     window.location = 'cart_edit_receipt_2.php?sale_id=' + sale_id + '&payment_id=' + payment_id;
 });
 
+
+$(document).on('click', '.tax_class', function(){
+
+ var sale_id = $(this).attr("data-sale_id");
+
+   $('<form action="send_tax_receipt_2.php" method="POST">' +
+        '<input type="hidden" name="sale_id" value="' + sale_id + '">' +
+    '</form>').appendTo('body').submit();
+
+});
+
 </script>
 
 </body>

@@ -6,3 +6,9 @@ dblink.php
 *.png
 *.sql
 *.sql.gz
+
+# e-tax relay config (per-environment, like dblink.php)
+etax_config.php
+
+# e-tax invoice letterhead (required asset, must ship with the code)
+!admin/images/tax_invoice_bg.jpg

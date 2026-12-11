@@ -1,5 +1,10 @@
 <?php 
   include("init.php");
+
+/* e-tax: the tax button shows only where this server has an ENABLED etax_config.php */
+$__etax_cfg = dirname(__DIR__) . '/etax_config.php';
+$__etax_on  = false;
+if (is_file($__etax_cfg)) { require_once $__etax_cfg; $__etax_on = (defined('ETAX_ENABLED') && ETAX_ENABLED); }
     /*
    echo $_SESSION['list_id']['07.003'];
    echo $_SESSION['list_id']['02.009'];
@@ -95,6 +100,9 @@ if($select_mode=='1'){
 					
 					<th align="center" >ທະນາຄານ</th>
 					<th align="center" >ເລກບັນຊີ</th>
+<?php if ($__etax_on) { ?>
+					<th align="center" >ໃບບິນອາກອນ</th>
+<?php } ?>
                 
                 </tr>
            <?php
@@ -142,11 +150,17 @@ if($select_mode=='1'){
 				<td align="right"><?php echo @$s["Bank_Name"];?></td>
 				<td align="right"><?php echo @$s["Bank_account"];?></td>
 
-
 <?php /*
-				<td align="center"><button type="button" class="btn btn-success btn-sm edit_Id" id="<?=$s["sale_id"];?>" data-payment_id="<?=$s["payment_id"];?>" >ແກ້ໄຂ</button></td>     
+	<td style="font-family:Times New Roman"><a href="send_tax_receipt.php?sale_id=<?php echo $s['sale_id'];?>"><button type="button" id="<?php echo $row_group['Id'];?>"  onclick="return confirm('ທ່ານຕ້ອງການສົ່ງຂໍ້ມູນນີ້ແທ້ບໍ່ ?')" name="txtedit" class="btn btn-success btn-xs btn_edit"> <i class="fa fa-paper-plane" aria-hidden="true"></i> ກົດສົ່ງ</button></a></td>
+	<td align="center"><button type="button" class="btn btn-success btn-sm edit_Id" id="<?=$s["sale_id"];?>" data-payment_id="<?=$s["payment_id"];?>" >ແກ້ໄຂ</button></td>     
 */ ?>
-
+<?php if ($__etax_on) { ?>
+	<td style="font-family:Times New Roman">
+<botton class="btn btn-warning tax_class" onclick="return confirm('ທ່ານຕ້ອງການອອກໃບບິນອາກອນໃຫ້ບິນນີ້ແທ້ບໍ່ ?')"
+        data-sale_id="<?php echo @$s["sale_id"]; ?>"
+        >ພິມບິນອາກອນ</botton>
+</td>
+<?php } ?> 
 
 				</tr>
               <?php
@@ -206,7 +220,7 @@ if($select_mode=='1'){
 				<td align="center"><?=$s["customer_name"];?></td>
             	<td align="right"><?=@number_format($s["total_amount"],0);?></td>
                 
-            	
+            
 				
 				</tr>
               <?php
