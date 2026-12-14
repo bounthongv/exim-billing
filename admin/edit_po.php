@@ -110,7 +110,7 @@ td { padding: 6px; }
         <div class="form-group row">
             <div class="col-sm-10">
                 <!-- ປ່ຽນຊື່ໄຟລ໌ໃຫ້ຕົງກັບໜ້າລາຍການ PO ຂອງທ່ານ -->
-                <a href="po.php" class="btn btn-danger"><i class="fa fa-times"></i>&nbsp;ປິດ</a>
+                <a href="PO.php" class="btn btn-danger"><i class="fa fa-times"></i>&nbsp;ປິດ</a>
                 <button type="submit" name="save" value="save" class="btn btn-primary">
                     <i class="fa fa-file"></i>&nbsp;ບັນທືກ
                 </button>

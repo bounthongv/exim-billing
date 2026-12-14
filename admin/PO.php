@@ -54,6 +54,9 @@ function e($v) {
             <td>ວັນທີ<br><input type="date" class="form-control" name="from_date" id="from_date" value="<?php echo date("Y-m-d"); ?>"></td>
             <td>ຫາ<br><input type="date" class="form-control" name="to_date" id="to_date" value="<?php echo date("Y-m-d"); ?>"></td>
             <td><br><button type="button" class="btn btn-info" id="search_product"><i class="fa fa-search"></i> ຄົ້ນຫາ</button></td>
+
+            <td><br><button type="button" class="btn btn-warning" id="print">ພິມ</button></td>
+
         </tr>
     </table>
 
@@ -67,15 +70,14 @@ function e($v) {
                 <th>Delivery Date</th>
                 <th>ແກ້ໄຂ</th>
                 <th>ພິມ</th>
-
+                <th>ລຶບ</th>
           
             </tr>
 
             <?php
             // ແຖວຫົວ: 1 ແຖວຕໍ່ 1 ເລກ PO (ເລືອກແຖວທຳອິດຂອງແຕ່ລະ No ແບບບໍ່ໃຊ້ GROUP BY
             // ເພື່ອບໍ່ໃຫ້ error ກັບ ONLY_FULL_GROUP_BY ຂອງ MySQL 5.7+)
-            $sql = mysqli_query($con, "
-                SELECT po.*, p.Product_Name, p.Unit
+            $sql = mysqli_query($con, "SELECT po.*, p.Product_Name, p.Unit
                 FROM Purchase_order po
                 LEFT JOIN products p ON p.Product_ID = po.Product_ID
                 WHERE po.Id = (SELECT MIN(x.Id) FROM Purchase_order x WHERE x.No = po.No)
@@ -83,8 +85,7 @@ function e($v) {
             ");
 
             // ຕຽມ statement ຂອງຕາຕະລາງລູກຄັ້ງດຽວ ແລ້ວໃຊ້ຊ້ຳ (ບໍ່ prepare ໃນ loop)
-            $stmt = mysqli_prepare($con, "
-                SELECT po.*, p.Product_Name, p.Unit
+            $stmt = mysqli_prepare($con, "SELECT po.*, p.Product_Name, p.Unit
                 FROM Purchase_order po
                 LEFT JOIN products p ON p.Product_ID = po.Product_ID
                 WHERE po.No = ?
@@ -107,6 +108,8 @@ function e($v) {
    
                 <td><a href="edit_po.php?No=<?php echo urlencode($s['No']); ?>&Id=<?php echo urlencode($s['Id']); ?>"><button type="button" class="btn btn-warning">ແກ້ໄຂ</button></a></td>
                 <td><button type="button" class="btn btn-warning print_class" value="<?php echo e($s['No']); ?>">ພິມ</button></td>
+                <td><a href="delete_Purchase_order.php?Id=<?php echo $s['id'];?>"><button type="button" class="btn btn btn-danger">ລຶບ</button></a></td>
+
             </tr>
 
             <!-- ແຖວລາຍລະອຽດ: ຕ້ອງຫໍ່ດ້ວຍ <td colspan> ບໍ່ດັ່ງນັ້ນ HTML ບໍ່ຖືກຕ້ອງ -->
@@ -161,6 +164,22 @@ $(function () {
             }
         });
     });
+
+
+$(document).on('click', '#print', function(){
+    
+
+
+var from_date = $('#from_date').val();
+var to_date = $('#to_date').val();
+
+window.open('print_po_exim_statem.php?from_date='+from_date+'&to_date='+to_date+'','_blank'); 
+
+
+
+});
+
+
 
     // ພິມ (event delegation: ໃຊ້ໄດ້ກັບເນື້ອຫາທີ່ໂຫຼດຜ່ານ ajax)
     $(document).on('click', '.print_class', function () {

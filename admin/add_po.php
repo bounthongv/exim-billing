@@ -34,6 +34,30 @@ function item_row($products) {
         . '<td><button type="button" class="btn btn-danger btn-sm btn_remove"><i class="fa fa-minus"></i></button></td>'
         . '</tr>';
 }
+
+
+
+
+function next_no($con)
+{
+    $year = date('y');   // ปี 2026 ได้ "26"
+
+    $sql = "SELECT MAX(CAST(SUBSTRING(`No`, 3) AS UNSIGNED)) AS max_no
+            FROM Purchase_order
+            WHERE `No` LIKE '{$year}______'";   // ปี + ขีดล่าง 6 ตัว
+
+    $result = mysqli_query($con, $sql);
+    if (!$result) {
+        die("SQL error: " . htmlspecialchars(mysqli_error($con)));
+    }
+    $row = mysqli_fetch_assoc($result);
+
+    return $year . str_pad((int) $row['max_no'] + 1, 6, '0', STR_PAD_LEFT);
+}
+
+$new_no = next_no($con);
+
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -77,7 +101,7 @@ td { padding: 6px; }
         <table border="0" style="width:50%;">
             <tr>
                 <td align="left">PO No:</td>
-                <td><input type="text" class="form-control" name="No" required></td>
+                <td><input type="text" class="form-control" name="No" value="<?php echo $new_no; ?>" required readonly></td>
             </tr>
             <tr>
                 <td align="left">Date:</td>

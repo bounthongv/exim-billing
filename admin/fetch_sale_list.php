@@ -279,7 +279,7 @@ elseif($customer_id=='New_customer'){
         <?php if($s["status"]=="2" || $s["status_payment"]=="2" || $s["status_payment"]=="3"){ ?>
             <button type="button" class="btn btn-success btn-sm btn-status-text">ຈ່າຍແລ้ວ</button>   
         <?php } else { ?>
-            <button type="button" class="btn btn-danger btn-sm btn-status-text">ຕິດໜີ້</button>   
+            <button type="button" class="btn btn-danger btn-sm btn-status-text">ຄ້າງຊຳລະ</button>   
         <?php } ?>
     </td>
 
@@ -663,7 +663,7 @@ const configMain = {
 
 // 2. กำหนดรูปแบบข้อมูลสำหรับ "ปุ่มสถานะภาพรวม (ปุ่มขวา)"
 const configStatus = {
-    '':  { text: 'ຕິດໜີ້',    colorClass: 'btn-danger' },
+    '':  { text: 'ຄ້າງຊຳລະ',    colorClass: 'btn-danger' },
     '2': { text: 'ຈ່າຍແລ້ວ',   colorClass: 'btn-success' },
     '3': { text: 'ຈ່າຍແລ້ວ',   colorClass: 'btn-success' }
 };

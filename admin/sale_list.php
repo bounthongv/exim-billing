@@ -466,7 +466,7 @@ $(document).on('click', '#print_ex', function(){
 		 $sql_c=mysqli_query($con,"SELECT * FROM
 		  (
 		  SELECT 
-		  TRIM(external_id) as customer_id,
+		  external_id as customer_id,
 		  outlet_name as customer_name,
 		  phone_number as phone,
 		  village as village,
@@ -673,7 +673,7 @@ const configMain = {
 
 // 2. กำหนดรูปแบบข้อมูลสำหรับ "ปุ่มสถานะภาพรวม (ปุ่มขวา)"
 const configStatus = {
-    '1': { text: 'ຕິດໜີ້',    colorClass: 'btn-danger' },
+    '1': { text: 'ຄ້າງຊຳລະ',    colorClass: 'btn-danger' },
     '2': { text: 'ຈ່າຍແລ້ວ',   colorClass: 'btn-success' },
     '3': { text: 'ຈ່າຍແລ້ວ',   colorClass: 'btn-success' }
 };

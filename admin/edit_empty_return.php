@@ -141,7 +141,7 @@ td{ padding:6px; }
     <!-- enctype ຕ້ອງເປັນ multipart/form-data ຈຶ່ງຈະ upload ໄຟລ໌ໄດ້ -->
     <form action="update_empty_return.php" method="post" enctype="multipart/form-data">
 
-        <input type="hidden" name="No" value="<?php echo h($head['No']); ?>">
+        <input type="hidden" name="No" value="<?php echo h($head['No']); ?>" readonly>
 
         <div class="form-group row">
             <div class="col-sm-10">
@@ -155,7 +155,7 @@ td{ padding:6px; }
         <table border="0">
             <tr>
                 <td align="right">No:</td>
-                <td style="width:40%;"><input type="text" class="form-control" value="<?php echo h($head['No']); ?>"></td>
+                <td style="width:40%;"><input type="text" class="form-control" value="<?php echo h($head['No']); ?>" readonly></td>
 
 
 

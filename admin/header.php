@@ -80,7 +80,7 @@ $spd = mysqli_query($con, "SELECT menu_user.user_id, menu_list.header_id, menu_u
        AND menu_header.header_id = '$s[header_id]' 
        AND menu_user.status = 'on' 
        AND (menu_header.header_id NOT IN ('03', '05', '06','04')
-	 		OR menu_list.list_id IN ('04.016', '04.017'))
+	 		OR menu_list.list_id IN ('04.016', '04.017', '04.018', '04.019', '04.020'))
 	   ");     
 
 // 2. ล้าง/เตรียมค่า $_SESSION['list_id'] ให้เป็น Array ว่างก่อนวน Loop

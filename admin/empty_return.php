@@ -139,6 +139,21 @@ window.open('print_empty_return.php?No='+print_Id+'','_blank');
 
 
 });
+
+
+$(document).on('click', '#print', function(){
+    
+
+
+var from_date = $('#from_date').val();
+var to_date = $('#to_date').val();
+
+window.open('print_empty_return_exim_statem.php?from_date='+from_date+'&to_date='+to_date+'','_blank'); 
+
+
+
+});
+
 </script>
 
 
@@ -172,7 +187,8 @@ echo 'ສົ່ງຄືນລັງເປົ່າ ແລະ ແກ້ວເປ
          
             <td><br><button type="button" class="btn btn-info" id="search_product"><i class="fa fa-search"></i> ຄົ້ນຫາ</button></td>
 
-    
+
+            <td><br><button type="button" class="btn btn-warning" id="print">ພິມ</button></td>
 </tr>
 </table>
 
@@ -194,6 +210,7 @@ echo 'ສົ່ງຄືນລັງເປົ່າ ແລະ ແກ້ວເປ
     <th>ແກ້ໄຂ</th>
     <th>ພິມ</th>
     <th>PDF</th>
+    <th>ລຶບ</th>
 
 </tr>
 
@@ -230,6 +247,9 @@ while ($s = mysqli_fetch_array($sql)) {
 
     <td><button type="button" class="btn btn-warning print_class" value='<?php echo htmlspecialchars($s['No']);?>'>ພິມ</button></td>
 
+
+
+
  <td>
     <a href="<?php
         if($s['Image']==''){
@@ -241,6 +261,10 @@ while ($s = mysqli_fetch_array($sql)) {
         <button type="button" class="btn btn-danger">PDF</button>
     </a>
 </td>
+
+    <td><a href="delete_empty_return.php?Id=<?php echo $s['Id'];?>"><button type="button" class="btn btn btn-danger">ລຶບ</button></a></td>
+
+
 </tr>
 
 <!-- ແຖວລາຍລະອຽດ (ເຊື່ອງໄວ້ກ່ອນ) -->

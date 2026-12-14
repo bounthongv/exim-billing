@@ -26,6 +26,9 @@
     <th>ແກ້ໄຂ</th>
     <th>ພິມ</th>
     <th>PDF</th>
+    <th>ລຶບ</th>
+
+
 </tr>
 
 <?php
@@ -58,6 +61,7 @@ while ($s = mysqli_fetch_array($sql)) {
 
     <td><button type="button" class="btn btn-warning print_class" value='<?php echo htmlspecialchars($s['No']);?>'>ພິມ</button></td>
 
+
 <td>
     <a href="<?php
         if($s['Image']==''){
@@ -69,6 +73,9 @@ while ($s = mysqli_fetch_array($sql)) {
         <button type="button" class="btn btn-danger">PDF</button>
     </a>
 </td>
+
+
+     <td><a href="delete_empty_return.php?Id=<?php echo $s['Id'];?>"><button type="button" class="btn btn btn-danger">ລຶບ</button></a></td>
 
 
 </tr>
