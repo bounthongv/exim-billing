@@ -5,6 +5,22 @@
 $__etax_cfg = dirname(__DIR__) . '/etax_config.php';
 $__etax_on  = false;
 if (is_file($__etax_cfg)) { require_once $__etax_cfg; $__etax_on = (defined('ETAX_ENABLED') && ETAX_ENABLED); }
+
+/* ເລກໃບບິນອາກອນ: ຕັດ ETI + ປີ + TIN ຜູ້ຂາຍ ອອກ → ເຫຼືອແຕ່ເລກລຳດັບ (ຖ້າຍັງບໍ່ອອກ → ວ່າງ) */
+if (!function_exists('exim_tax_no_short')) {
+    function exim_tax_no_short($no)
+    {
+        $no = trim((string) $no);
+        if ($no === '') {
+            return '';
+        }
+        if (preg_match('/^ETI\d{2}\d{12}(\d+)$/', $no, $m)) {
+            return $m[1];
+        }
+        return $no;
+    }
+}
+
     /*
    echo $_SESSION['list_id']['07.003'];
    echo $_SESSION['list_id']['02.009'];
@@ -72,7 +88,13 @@ if($select_mode=='1'){
   payment_2.pay_date,
   tb_bank.Bank_Name,
   tb_bank.Bank_account,
-		 bt.bill_total
+		 bt.bill_total,
+  (SELECT a.invoiceNumber FROM AP_TAX_InvList a
+    WHERE a.PaymentRowId = customer_payment.Id AND a.invoiceNumber <> ''
+    ORDER BY a.Id DESC LIMIT 1) AS tax_no,
+  (SELECT b.invoiceNumber FROM AP_TAX_InvList b
+    WHERE b.InvoiceNo = customer_payment.sale_id AND b.invoiceNumber <> ''
+    ORDER BY b.Id DESC LIMIT 1) AS tax_no_bill
 		 from  customer_payment
 		 left join customers on customer_payment.customer_id=customers.customer_id
 		 left join payment_2 on customer_payment.sale_id=payment_2.sale_id
@@ -103,6 +125,7 @@ if($select_mode=='1'){
 					
 					<th align="center" >ທະນາຄານ</th>
 					<th align="center" >ເລກບັນຊີ</th>
+					<th align="center" >ແກ້ໄຂ</th>
 <?php if ($__etax_on) { ?>
 					<th align="center" >ໃບບິນອາກອນ</th>
 <?php } ?>
@@ -114,7 +137,10 @@ if($select_mode=='1'){
             while($s=mysqli_fetch_array($sp)){
 				
 				$e_list++;
-				
+
+				$tax_full = (!empty($s['tax_no'])) ? trim((string) $s['tax_no'])
+					: (!empty($s['tax_no_bill']) ? trim((string) $s['tax_no_bill']) : '');
+
 				$date1=$s["sale_date"];
 				$date1=date_create($date1);
 				
@@ -138,7 +164,7 @@ if($select_mode=='1'){
 				echo date_format($date1,"d/m/Y");
 					}?></td>               
 				<td><?=$s["customer_name"];?></td>
-				<td align="center"><?=$s["TIN"];?></td>
+				<td align="center" title="<?=htmlspecialchars($tax_full, ENT_QUOTES, 'UTF-8')?>"><?=htmlspecialchars(exim_tax_no_short($tax_full), ENT_QUOTES, 'UTF-8')?></td>
                  <td align="center"><?php 
 				 if($s["payment_type"]=='1'){ echo "ເງີນສົດ";}
 				 elseif($s["payment_type"]=='2'){ echo "ເງີນໂອນ";}else{}  ?></td>
@@ -157,6 +183,8 @@ if($select_mode=='1'){
 	<td style="font-family:Times New Roman"><a href="send_tax_receipt.php?sale_id=<?php echo $s['sale_id'];?>&from=1"><button type="button" id="<?php echo $row_group['Id'];?>"  onclick="return confirm('ທ່ານຕ້ອງການສົ່ງຂໍ້ມູນນີ້ແທ້ບໍ່ ?')" name="txtedit" class="btn btn-success btn-xs btn_edit"> <i class="fa fa-paper-plane" aria-hidden="true"></i> ກົດສົ່ງ</button></a></td>
 	<td align="center"><button type="button" class="btn btn-success btn-sm edit_Id" id="<?=$s["sale_id"];?>" data-payment_id="<?=$s["payment_id"];?>" >ແກ້ໄຂ</button></td>     
 */ ?>
+				<td align="center"><button type="button" class="btn btn-success btn-sm edit_Id"
+        id="<?=$s["sale_id"];?>" data-payment_id="<?=$s["payment_id"];?>">ແກ້ໄຂ</button></td>
 <?php if ($__etax_on && (float) @$s['amount'] > 0) { ?>
 	<td style="font-family:Times New Roman">
 <botton class="btn btn-warning tax_class" onclick="return confirm('ອອກໃບບິນອາກອນ ຍອດ <?php echo number_format((float) @$s['amount'], 0); ?> ບໍ່ ?')"
