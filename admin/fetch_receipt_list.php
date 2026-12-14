@@ -154,7 +154,7 @@ if($select_mode=='1'){
 				<td align="right"><?php echo @$s["Bank_account"];?></td>
 
 <?php /*
-	<td style="font-family:Times New Roman"><a href="send_tax_receipt.php?sale_id=<?php echo $s['sale_id'];?>"><button type="button" id="<?php echo $row_group['Id'];?>"  onclick="return confirm('ທ່ານຕ້ອງການສົ່ງຂໍ້ມູນນີ້ແທ້ບໍ່ ?')" name="txtedit" class="btn btn-success btn-xs btn_edit"> <i class="fa fa-paper-plane" aria-hidden="true"></i> ກົດສົ່ງ</button></a></td>
+	<td style="font-family:Times New Roman"><a href="send_tax_receipt.php?sale_id=<?php echo $s['sale_id'];?>&from=1"><button type="button" id="<?php echo $row_group['Id'];?>"  onclick="return confirm('ທ່ານຕ້ອງການສົ່ງຂໍ້ມູນນີ້ແທ້ບໍ່ ?')" name="txtedit" class="btn btn-success btn-xs btn_edit"> <i class="fa fa-paper-plane" aria-hidden="true"></i> ກົດສົ່ງ</button></a></td>
 	<td align="center"><button type="button" class="btn btn-success btn-sm edit_Id" id="<?=$s["sale_id"];?>" data-payment_id="<?=$s["payment_id"];?>" >ແກ້ໄຂ</button></td>     
 */ ?>
 <?php if ($__etax_on && (float) @$s['amount'] > 0) { ?>

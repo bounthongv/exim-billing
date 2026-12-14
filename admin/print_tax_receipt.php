@@ -47,6 +47,15 @@ if ($pay_row_id === '' && isset($_POST['pay_id'])) {
     $pay_row_id = trim((string) $_POST['pay_id']);
 }
 $pay_row_id = preg_match('/^[0-9]*$/', $pay_row_id) ? $pay_row_id : '';
+/* ກັບຄືນລາຍການທີ່ມາຈາກ: 2 = ເງິນໂອນ (receipt_list_2), ອື່ນໆ = ເງິນສົດ (receipt_list) */
+$from = '';
+if (isset($_GET['from'])) {
+    $from = trim((string) $_GET['from']);
+} elseif (isset($_POST['from'])) {
+    $from = trim((string) $_POST['from']);
+}
+$from = ($from === '2') ? '2' : '';
+$list_back = ($from === '2') ? 'receipt_list_2.php' : 'receipt_list.php';
 if ($sale_id === '') {
     echo '<meta charset="utf-8"><p style="font-family:sans-serif;padding:30px">ບໍ່ພົບເລກໃບບິນ.</p>';
     exit;
@@ -81,7 +90,7 @@ if ($cid !== '') {
         $by_tel  = trim((string) $cust['phone']);
     }
 }
-if ($by_tin === '' || $by_tin === '999999999999' || (float) $by_tin == 0) {
+if ($by_tin === '999999999999' || !preg_match('/^\d{12}$/', $by_tin) || (int) $by_tin === 0) {
     $by_tin = '.';
 }
 $by_name = ($by_name !== '') ? $by_name : 'ລູກຄ້າທົ່ວໄປ';
@@ -255,15 +264,15 @@ $has_bg  = file_exists(__DIR__ . '/' . $bg_file);
 
     .meta { position: absolute; top: 39mm; right: 17mm; width: 92mm; font-size: 10.5pt; line-height: 5.7mm; }
 
-    /* --- ຜູ້ຂາຍ / ຜູ້ຊື້ --- */
-    .parties { position: absolute; top: 50mm; left: 18.8mm; width: 173mm; font-size: 10.5pt; line-height: 5.7mm; }
+    /* --- ຜູ້ຂາຍ / ຜູ້ຊື້  +  ຕາຕະລາງລາຍການ (ໄຫຼຕໍ່ກັນ: ຊື່ຍາວພັບ 2 ແຖວ ກໍບໍ່ທັບຕາຕະລາງ) --- */
+    .flow { position: absolute; top: 56.5mm; left: 18.8mm; width: 173mm; }
+    .parties { position: static; width: 100%; font-size: 10.5pt; line-height: 5.7mm; }
     .parties table { border-collapse: collapse; width: 100%; }
     .parties td { vertical-align: top; padding: 0; }
     .parties .lft { width: 88mm; }
     .parties .rgt { width: 85mm; }
 
-    /* --- ຕາຕະລາງລາຍການ --- */
-    .items { position: absolute; top: 74mm; left: 18.8mm; width: 173mm; font-size: 10.5pt; }
+    .items { position: static; width: 100%; margin-top: 1.2mm; font-size: 10.5pt; }
     .items table { border-collapse: collapse; width: 100%; }
     .items th { font-weight: bold; text-align: center; vertical-align: top; padding: 1mm 1mm 1.4mm; }
     .items th .en { font-weight: normal; font-size: 8.5pt; display: block; margin-top: .6mm; }
@@ -289,7 +298,7 @@ $has_bg  = file_exists(__DIR__ . '/' . $bg_file);
     .qrbox { position: absolute; left: 53mm; top: 228mm; width: 22mm; text-align: center; }
     .qrbox .qr { width: 22mm; height: 22mm; }
     .qrbox .qr svg { width: 100%; height: 100%; display: block; }
-    .qrhint { position: absolute; top: 222mm; left: 18.8mm; width: 120mm; font-size: 8pt; line-height: 3.4mm; }
+    .qrhint { position: absolute; top: 220.5mm; left: 18.8mm; width: 78mm; font-size: 8pt; line-height: 3.4mm; }
     .signed { position: absolute; top: 222mm; right: 17mm; width: 92mm; text-align: right; font-size: 8pt; line-height: 3.4mm; }
     /* ເຄື່ອງໝາຍທົດລອງ — ຫາຍໄປເອງເມື່ອ ETAX_RELAY_ENV = prod */
     .testmark { position: absolute; left: 0; top: 118mm; width: 210mm; z-index: 2;
@@ -310,7 +319,7 @@ $has_bg  = file_exists(__DIR__ . '/' . $bg_file);
 
 <div class="toolbar">
     <button type="button" onclick="window.print();">ພິມໃບບິນອາກອນ</button>
-    <a href="receipt_list.php">ກັບຄືນ</a>
+    <a href="<?php echo tx_h($list_back); ?>">ກັບຄືນ</a>
     <?php if (defined('ETAX_RELAY_ENV')) { ?>
         <span style="font-size:11px;color:#888;margin-left:8px;">env: <?php echo tx_h(ETAX_RELAY_ENV); ?></span>
     <?php } ?>
@@ -337,6 +346,7 @@ $has_bg  = file_exists(__DIR__ . '/' . $bg_file);
         <?php if ($pay_row_id !== '') { ?><br>ອ້າງອີງ / Ref : <?php echo tx_h($sale_id); ?> · ຊຳລະ #<?php echo tx_h($pay_row_id); ?><?php } ?>
     </div>
 
+    <div class="flow">
     <div class="parties">
         <table>
             <tr>
@@ -385,6 +395,7 @@ $has_bg  = file_exists(__DIR__ . '/' . $bg_file);
             <?php } ?>
         </table>
     </div>
+    </div>
 
     <div class="totals">
         <table>
@@ -423,7 +434,7 @@ $has_bg  = file_exists(__DIR__ . '/' . $bg_file);
     <?php if (!$tax_inv) { ?>
         <div class="nobill">
             ຍັງບໍ່ໄດ້ອອກໃບບິນອາກອນສຳລັບບິນນີ້ —
-            <a href="send_tax_receipt.php?sale_id=<?php echo urlencode($sale_id); ?>">ອອກໃບບິນອາກອນ</a>
+            <a href="send_tax_receipt.php?sale_id=<?php echo urlencode($sale_id); ?><?php echo ($pay_row_id !== '') ? '&amp;pay_id=' . urlencode($pay_row_id) : ''; ?><?php echo ($from === '2') ? '&amp;from=2' : ''; ?>">ອອກໃບບິນອາກອນ</a>
         </div>
     <?php } ?>
 

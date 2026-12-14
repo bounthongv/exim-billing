@@ -19,6 +19,16 @@ if (is_file($exim_etax_cfg)) {
 }
 date_default_timezone_set('Asia/Vientiane');
 
+/* ກັບຄືນລາຍການທີ່ມາຈາກ: 2 = ເງິນໂອນ (receipt_list_2), ອື່ນໆ = ເງິນສົດ (receipt_list) */
+$_exim_from = '';
+if (isset($_POST['from'])) {
+    $_exim_from = trim((string) $_POST['from']);
+} elseif (isset($_GET['from'])) {
+    $_exim_from = trim((string) $_GET['from']);
+}
+$_exim_from = ($_exim_from === '2') ? '2' : '';
+$GLOBALS['exim_back'] = ($_exim_from === '2') ? 'receipt_list_2.php' : 'receipt_list.php';
+
 /* ---------- helper ---------- */
 function exim_tax_h($v)
 {
@@ -37,7 +47,7 @@ function exim_tax_state($title, $body, $ok)
     echo 'td{padding:3px 10px 3px 0;font-size:14px}a.btn{display:inline-block;margin-top:18px;padding:8px 16px;background:#f0ad4e;';
     echo 'color:#000;text-decoration:none;border-radius:4px}</style></head><body><div class="box">';
     echo '<h2>' . exim_tax_h($title) . '</h2>' . $body;
-    echo '<a class="btn" href="receipt_list.php">ກັບຄືນ ລາຍການໃບບິນ</a>';
+    echo '<a class="btn" href="' . (isset($GLOBALS['exim_back']) ? $GLOBALS['exim_back'] : 'receipt_list.php') . '">ກັບຄືນ ລາຍການໃບບິນ</a>';
     echo '</div></body></html>';
     exit;
 }
@@ -110,9 +120,12 @@ if ($cid !== '') {
         $buyer_tel  = trim((string) $cust['phone']);
     }
 }
-/* MOF: ບຸກຄົນທົ່ວໄປ / ບໍ່ມີ TIN → '.'   (exim ໃຊ້ 999999999999 ເປັນຄ່າຫວ່າງ) */
-$buyer_tin_digits = preg_replace('/\D+/', '', $buyer_tin);
-if ($buyer_tin_digits === '' || $buyer_tin_digits === '999999999999' || (float) $buyer_tin_digits == 0) {
+/* MOF: buyerCode = TIN 12 ຕົວເລກ, ຖ້າບໍ່ມີ ຫຼື ບໍ່ຖືກຮູບແບບ → '.'   (exim ໃຊ້ 999999999999 ເປັນຄ່າຫວ່າງ)
+   ຕ້ອງເປັນ 12 ຕົວເລກເທົ່ານັ້ນ: ຄ່າຂີ້ເຫຍື້ອ (ເຊັ່ນ '9') ເຮັດໃຫ້ MOF ຕອບ TS20026 */
+$buyer_tin_digits = preg_replace('/\D+/', '', (string) $buyer_tin);
+if ($buyer_tin_digits === '999999999999'
+        || !preg_match('/^\d{12}$/', $buyer_tin_digits)
+        || (int) $buyer_tin_digits === 0) {
     $buyer_tin_digits = '.';
 }
 
@@ -231,16 +244,37 @@ $invoiceNo2 = '';
 $result     = null;
 $deduped    = false;
 
-if ($pay_row_id !== '') {
-    $q_dup = mysqli_query($con, "SELECT invoiceNumber, internalId, issueTime, URL, InvoiceNo2
-                                   FROM AP_TAX_InvList WHERE PaymentRowId='$pay_esc'
-                                  ORDER BY Id DESC LIMIT 1");
-} else {
-    $q_dup = mysqli_query($con, "SELECT invoiceNumber, internalId, issueTime, URL, InvoiceNo2
-                                   FROM AP_TAX_InvList WHERE InvoiceNo='$sid'
-                                  ORDER BY Id DESC LIMIT 1");
+/* ບິນດຽວ = ໃບບິນອາກອນດຽວ ຕໍ່ການຊຳລະ. ຄົ້ນຕາມເລກບິນກ່ອນ ແລ້ວຈຶ່ງເລືອກແຖວຂອງການຊຳລະນີ້.
+   ແຖວທີ່ PaymentRowId ຫວ່າງ (ອອກຈາກໜ້າພິມ ທີ່ສົ່ງມາແຕ່ sale_id) ກໍຖືວ່າເປັນໃບບິນຂອງບິນນີ້
+   ແລ້ວບັນທຶກ pay_id ໃສ່ ເພື່ອບໍ່ໃຫ້ອອກເລກໃໝ່ອີກ. */
+$q_dup = mysqli_query($con, "SELECT Id, invoiceNumber, internalId, issueTime, URL, InvoiceNo2, PaymentRowId
+                               FROM AP_TAX_InvList WHERE InvoiceNo='$sid'
+                              ORDER BY Id DESC LIMIT 10");
+$dup = null;
+if ($q_dup) {
+    $fallback = null;
+    while ($dr = mysqli_fetch_assoc($q_dup)) {
+        if (trim((string) $dr['invoiceNumber']) === '') {
+            continue;
+        }
+        $row_pay = trim((string) $dr['PaymentRowId']);
+        if ($pay_row_id === '') {
+            $dup = $dr;
+            break;
+        }
+        if ($row_pay === $pay_row_id) {
+            $dup = $dr;
+            break;
+        }
+        if ($row_pay === '' && $fallback === null) {
+            $fallback = $dr;
+        }
+    }
+    if ($dup === null && $fallback !== null) {
+        $dup = $fallback;
+        mysqli_query($con, "UPDATE AP_TAX_InvList SET PaymentRowId='$pay_esc' WHERE Id=" . (int) $dup['Id'] . " LIMIT 1");
+    }
 }
-$dup = $q_dup ? mysqli_fetch_assoc($q_dup) : null;
 if ($dup && trim((string) $dup['invoiceNumber']) !== '') {
     $result = array(
         'internalId'    => (string) $dup['internalId'],
@@ -472,7 +506,8 @@ if ($result !== null) {
 
 if ($saved && trim((string) $result['invoiceNumber']) !== '') {
     header('Location: print_tax_receipt.php?sale_id=' . urlencode($sale_id)
-        . ($pay_row_id !== '' ? '&pay_id=' . urlencode($pay_row_id) : ''));
+        . ($pay_row_id !== '' ? '&pay_id=' . urlencode($pay_row_id) : '')
+        . ($_exim_from === '2' ? '&from=2' : ''));
     exit;
 }
 

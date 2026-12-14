@@ -312,6 +312,7 @@ $(document).on('click', '.tax_class', function(){
    $('<form action="send_tax_receipt.php" method="POST">' +
         '<input type="hidden" name="sale_id" value="' + sale_id + '">' +
         '<input type="hidden" name="pay_id" value="' + pay_id + '">' +
+        '<input type="hidden" name="from" value="1">' +
     '</form>').appendTo('body').submit();
 
 
