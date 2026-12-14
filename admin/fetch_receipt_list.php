@@ -141,6 +141,11 @@ if($select_mode=='1'){
 				$tax_full = (!empty($s['tax_no'])) ? trim((string) $s['tax_no'])
 					: (!empty($s['tax_no_bill']) ? trim((string) $s['tax_no_bill']) : '');
 
+				/* ປຸ່ມອາກອນ: ຍັງບໍ່ອອກ = ອອກບິນອາກອນ (ເຫຼືອງ), ອອກແລ້ວ = ພິມບິນອາກອນ (ຟ້າ) */
+				$tax_issued = ($tax_full !== '');
+				$tax_cap    = $tax_issued ? 'ພິມບິນອາກອນ' : 'ອອກບິນອາກອນ';
+				$tax_cls    = $tax_issued ? 'btn-info' : 'btn-warning';
+
 				$date1=$s["sale_date"];
 				$date1=date_create($date1);
 				
@@ -183,14 +188,20 @@ if($select_mode=='1'){
 	<td style="font-family:Times New Roman"><a href="send_tax_receipt.php?sale_id=<?php echo $s['sale_id'];?>&from=1"><button type="button" id="<?php echo $row_group['Id'];?>"  onclick="return confirm('ທ່ານຕ້ອງການສົ່ງຂໍ້ມູນນີ້ແທ້ບໍ່ ?')" name="txtedit" class="btn btn-success btn-xs btn_edit"> <i class="fa fa-paper-plane" aria-hidden="true"></i> ກົດສົ່ງ</button></a></td>
 	<td align="center"><button type="button" class="btn btn-success btn-sm edit_Id" id="<?=$s["sale_id"];?>" data-payment_id="<?=$s["payment_id"];?>" >ແກ້ໄຂ</button></td>     
 */ ?>
+				<?php if ($tax_issued) { ?>
+				<td align="center"><button type="button" class="btn btn-default btn-sm" disabled
+        title="ອອກໃບບິນອາກອນແລ້ວ — ແກ້ໄຂບໍ່ໄດ້">ແກ້ໄຂ</button></td>
+				<?php } else { ?>
 				<td align="center"><button type="button" class="btn btn-success btn-sm edit_Id"
         id="<?=$s["sale_id"];?>" data-payment_id="<?=$s["payment_id"];?>">ແກ້ໄຂ</button></td>
+				<?php } ?>
 <?php if ($__etax_on && (float) @$s['amount'] > 0) { ?>
 	<td style="font-family:Times New Roman">
-<botton class="btn btn-warning tax_class" onclick="return confirm('ອອກໃບບິນອາກອນ ຍອດ <?php echo number_format((float) @$s['amount'], 0); ?> ບໍ່ ?')"
+<botton class="btn <?php echo $tax_cls; ?> tax_class"<?php if (!$tax_issued) { ?> onclick="return confirm('ອອກໃບບິນອາກອນ ຍອດ <?php echo number_format((float) @$s['amount'], 0); ?> ບໍ່ ?')"<?php } ?>
         data-sale_id="<?php echo @$s["sale_id"]; ?>"
         data-pay_id="<?php echo @$s["Id"]; ?>"
-        >ພິມບິນອາກອນ</botton>
+        <?php if ($tax_issued) { ?>title="<?php echo htmlspecialchars($tax_full, ENT_QUOTES, 'UTF-8'); ?>"<?php } ?>
+        ><?php echo $tax_cap; ?></botton>
 </td>
 <?php } elseif ($__etax_on) { ?>
 	<td></td>
