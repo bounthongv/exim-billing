@@ -3,6 +3,27 @@
 //action.php
 
 include("init.php");
+
+/* ---- ຫ້າມແກ້ໄຂ ຖ້າບິນນີ້ອອກໃບບິນອາກອນແລ້ວ ---- */
+$_ex_sale = isset($_GET['sale_id']) ? trim((string) $_GET['sale_id']) : '';
+if ($_ex_sale !== '') {
+    $_ex_q = mysqli_query($con, "SELECT invoiceNumber FROM AP_TAX_InvList
+                                  WHERE InvoiceNo='" . mysqli_real_escape_string($con, $_ex_sale) . "'
+                                    AND invoiceNumber<>'' ORDER BY Id DESC LIMIT 1");
+    $_ex_r = $_ex_q ? mysqli_fetch_assoc($_ex_q) : null;
+    if ($_ex_r) {
+        $_ex_back = (isset($_GET['from']) && trim((string) $_GET['from']) === '1') ? 'receipt_list.php' : 'receipt_list_2.php';
+        echo '<meta charset="utf-8"><div style="font-family:\'Phetsarath OT\',sans-serif;max-width:640px;'
+           . 'margin:60px auto;padding:24px;border:1px solid #ddd;border-radius:6px;background:#fff">'
+           . '<h3 style="color:#c0392b;margin-top:0">ແກ້ໄຂບໍ່ໄດ້ — ບິນນີ້ອອກໃບບິນອາກອນແລ້ວ</h3>'
+           . '<p>ເລກໃບບິນອາກອນ: <b>' . htmlspecialchars($_ex_r['invoiceNumber'], ENT_QUOTES, 'UTF-8') . '</b></p>'
+           . '<p>ຖ້າຕ້ອງແກ້ໄຂ ຕ້ອງແກ້ໄຂ ຫຼື ຍົກເລີກໃບບິນອາກອນກັບ MOF ກ່ອນ.</p>'
+           . '<a href="' . $_ex_back . '" style="display:inline-block;margin-top:12px;padding:8px 16px;'
+           . 'background:#f0ad4e;color:#000;text-decoration:none;border-radius:4px">ກັບຄືນ ລາຍການ</a></div>';
+        exit;
+    }
+}
+
    $sale_id = mysqli_real_escape_string($con,$_GET['sale_id']);
    $payment_id = mysqli_real_escape_string($con,$_GET['payment_id']);
    $_SESSION['sale_id']=$sale_id;

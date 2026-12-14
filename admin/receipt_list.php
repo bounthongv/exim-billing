@@ -299,7 +299,7 @@ $(document).on('click', '.edit_Id', function(){
     var sale_id = $(this).attr("id");
     var payment_id = $(this).attr("data-payment_id");
     
-    window.location = 'cart_edit_receipt_2.php?sale_id=' + sale_id + '&payment_id=' + payment_id;
+    window.location = 'cart_edit_receipt_2.php?sale_id=' + sale_id + '&payment_id=' + payment_id + '&from=1';
 });
 
 
