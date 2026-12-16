@@ -29,7 +29,7 @@ else{ $n="and empty_return.	No='$no_s'";}
                         $sql = "SELECT
     Purchase_order.`No`,
     Purchase_order.`Date`,
-    SUM(products.s1_price) as s1_price
+    SUM(Purchase_order.Quantity*Purchase_order.Unit_Price) as crate_price
 FROM
     Purchase_order
 LEFT JOIN products ON Purchase_order.Product_ID = products.Product_ID
@@ -55,13 +55,13 @@ GROUP BY
                         <tr>
                             <td><?php echo htmlspecialchars((string)$f['No']); ?></td>
                             <td><?php echo $showDay; ?></td>
-                            <td><?php echo number_format((float)$f['s1_price']); ?></td>
+                            <td><?php echo number_format((float)$f['crate_price']); ?></td>
                             <td>
                                 <button type="button" class="btn btn-sm btn-success btn-select"
                                         data-dismiss="modal"
                                         data-no="<?php echo htmlspecialchars((string)$f['No']); ?>"
                                         data-date="<?php echo $isoDay; ?>"
-                                        data-s1-price="<?php echo htmlspecialchars((string)$f['s1_price']); ?>">
+                                        data-s1-price="<?php echo htmlspecialchars((string)$f['crate_price']); ?>">
                                     ເລືອກ
                                 </button>
                             </td>

@@ -7,7 +7,7 @@ $Id = isset($_GET['Id']) ? trim($_GET['Id']) : '';
 
 
 
-$sad=mysqli_query($con,"DELETE FROM tb_PDRECB WHERE `No`='$No'");
+$sad=mysqli_query($con,"DELETE FROM tb_PDRECB WHERE `Id`='$Id'");
 
 
 
@@ -15,7 +15,7 @@ $sad=mysqli_query($con,"DELETE FROM tb_PDRECB WHERE `No`='$No'");
 
     if ($sad) {
     echo "<script>
-            alert('ບັນທືກສຳເລັດ!');
+            alert('ລຶບສຳເລັດ!');
             window.location.href = 'Pay_debts_return_empty_crates_and_bottles.php';
           </script>";
 } else {

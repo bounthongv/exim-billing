@@ -12,3 +12,5 @@ etax_config.php
 
 # e-tax invoice letterhead (required asset, must ship with the code)
 !admin/images/tax_invoice_bg.jpg
+*.bak-*
+admin/pdf_file/

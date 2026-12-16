@@ -19,7 +19,7 @@ $sad=mysqli_query($con,"DELETE FROM empty_return_s_1 WHERE `No`='$No'");
 
     if ($sad) {
     echo "<script>
-            alert('ບັນທືກສຳເລັດ!');
+            alert('ລຶບສຳເລັດ!');
             window.location.href = 'empty_return.php';
           </script>";
 } else {

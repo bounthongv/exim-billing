@@ -187,8 +187,9 @@ echo 'ສົ່ງຄືນລັງເປົ່າ ແລະ ແກ້ວເປ
          
             <td><br><button type="button" class="btn btn-info" id="search_product"><i class="fa fa-search"></i> ຄົ້ນຫາ</button></td>
 
-
+<?php /*
             <td><br><button type="button" class="btn btn-warning" id="print">ພິມ</button></td>
+*/ ?>
 </tr>
 </table>
 
@@ -207,6 +208,7 @@ echo 'ສົ່ງຄືນລັງເປົ່າ ແລະ ແກ້ວເປ
     <th>ວັນທີສັ່ງ</th>
     <th>ເລກລົດ</th>
     <th>ຊື່ຄົນຂັບລົດ</th>
+    <th>ມູນຄ່າ</th>
     <th>ແກ້ໄຂ</th>
     <th>ພິມ</th>
     <th>PDF</th>
@@ -216,14 +218,23 @@ echo 'ສົ່ງຄືນລັງເປົ່າ ແລະ ແກ້ວເປ
 
 <?php
 
-$sql = mysqli_query($con, "SELECT * FROM empty_return");
+
+$empty_return_s_1="SELECT empty_return_s_1.No,sum(products.crate_price) as crate_price
+    FROM empty_return_s_1
+    LEFT JOIN products ON empty_return_s_1.Product_ID=products.Product_ID";
+
+
+$sql = mysqli_query($con, "SELECT empty_return.*,empty_return_s_1.crate_price FROM empty_return
+LEFT JOIN ($empty_return_s_1) as empty_return_s_1 ON empty_return_s_1.No=empty_return.No
+");
 
 while ($s = mysqli_fetch_array($sql)) {
 
     $no = $s['No'];
 
     // ດຶງຂໍ້ມູນຈາກຕາຕະລາງລູກ ທີ່ No ຕົງກັນ (ໃຊ້ prepared statement ກັນ SQL injection)
-    $stmt = mysqli_prepare($con, "SELECT empty_return_s_1.*,products.Product_Name,products.Unit
+    $stmt = mysqli_prepare($con, "SELECT empty_return_s_1.*,products.Product_Name,products.Unit,
+    products.crate_price
     FROM empty_return_s_1
     LEFT JOIN products ON empty_return_s_1.Product_ID=products.Product_ID
     WHERE empty_return_s_1.No = ?");
@@ -241,7 +252,7 @@ while ($s = mysqli_fetch_array($sql)) {
     <td><?php $Order_Date=date_create($s['Order_Date']);echo date_format($Order_Date,"d/m/Y");?></td>
     <td><?php echo htmlspecialchars($s['Vehicle_Number']); ?></td>
     <td><?php echo htmlspecialchars($s['Driver_Name']); ?></td>
-
+    <td align="right"><?php echo number_format($s['crate_price']); ?></td>
 
     <td><a href="edit_empty_return.php?Id=<?php echo $s['Id'];?>"><button type="button" class="btn btn-warning">ແກ້ໄຂ</button></a></td>
 
@@ -270,7 +281,7 @@ while ($s = mysqli_fetch_array($sql)) {
 <!-- ແຖວລາຍລະອຽດ (ເຊື່ອງໄວ້ກ່ອນ) -->
 <tr id="detail-<?php echo htmlspecialchars($no); ?>" style="display:none; background:#f5f5f5;">
     <td></td>
-    <td colspan="5">
+    <td colspan="10">
         <?php if (mysqli_num_rows($child) > 0) { ?>
             <table border="1" cellpadding="4" cellspacing="0" width="100%">
                 <tr>
@@ -284,6 +295,7 @@ echo '<th>' . 'ຄົນຂັບລົດນັບ' . '</th>';
 echo '<th>' . 'ຄົນຂັບລົດນັບເຄື່ອງລົງສາງ' . '</th>';
 echo '<th>' . 'ນາຍສາງນັບ' . '</th>';
 echo '<th>' . 'ລາຍລະອຽດ' . '</th>';
+echo '<th>' . 'ມູນຄ່າ' . '</th>';
 
 
                     ?>
@@ -302,7 +314,7 @@ echo '<th>' . 'ລາຍລະອຽດ' . '</th>';
 <td><?php echo $c['driver_count_in_warehouse'];?></td>
 <td><?php echo $c['storekeeper_count'];?></td>
 <td><?php echo $c['detail_of_information'];?></td>
-
+<td align="right"><?php echo @number_format($c['crate_price']);?></td>
 
                     </tr>
                 <?php } ?>

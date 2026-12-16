@@ -131,23 +131,29 @@ WHERE Purchase_order.`No`='$No'
   <td><?php echo $f['Product_ID']; ?></td>
     <td><?php echo $f['Product_Name']; ?></td>
     <td><?php echo $f['Unit']; ?></td>
-    <td><?php echo $f['Quantity']; ?></td>
-    <td><?php echo $f['Unit_Price']; ?></td>
-    <td><?php echo $f['Amount']; ?></td>
-    <td><?php echo $f['Empties']; ?></td>
-    <td><?php echo $f['Remark']; ?></td>
+    <td align="right"><?php echo $f['Quantity']; ?></td>
+    <td align="right"><?php echo number_format($f['Unit_Price']); ?></td>
+    <td align="right"><?php echo number_format($f['Amount']); ?></td>
+    <td align="right"><?php echo number_format($f['Empties']); ?></td>
+    <td align="right"><?php echo $f['Remark']; ?></td>
 
 
 
   </tr>
-  <?php  } ?>
+  <?php  
+  
+  $Quantity+=$f['Quantity'];
+  $Unit_Price+=$f['Unit_Price'];
+  $Amount+=$f['Amount'];
+  $Empties+=$f['Empties'];
+  } ?>
   <tr>
   <td colspan="4" align="right"><strong>Total/ລວມ: </strong><strong id='money_charter'></strong></td>
+  <td align="right"><strong><?php echo  $Quantity; ?></strong></td>
   <td align="right"><strong><?php echo ''; ?></strong></td>
-  <td align="right"><strong><?php echo ''; ?></strong></td>
-  <td align="right"><strong><?php echo ''; ?></strong></td>
-  <td align="right"><strong><?php echo ''; ?></strong></td>
-  <td align="right"><strong><?php echo ''; ?></strong></td>
+  <td align="right"><strong><?php echo number_format($Amount); ?></strong></td>
+  <td align="right"><strong><?php echo number_format($Empties); ?></strong></td>
+  <td align="right"><strong><?php echo number_format($Amount+$Empties); ?></strong></td>
 
   </tr>
 </table>

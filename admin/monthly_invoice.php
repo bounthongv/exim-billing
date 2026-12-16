@@ -173,6 +173,7 @@ echo 'ໃບແຈ້ງໜີ້ປະຈຳເດືອນ';
 
 
             <td><br><button type="button" class="btn btn-warning" id="print">ພິມ</button></td>
+           
 </tr>
 </table>
 

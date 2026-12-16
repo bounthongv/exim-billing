@@ -126,10 +126,10 @@ $s = mysqli_fetch_array($sql);
                         </tr>
 
                         <?php
-                        $sql = "SELECT empty_return.*, t.s1_price
+                        $sql = "SELECT empty_return.*, t.crate_price
                                 FROM empty_return
                                 LEFT JOIN (
-                                    SELECT e.`No`, SUM(ABS(p.s1_price)) AS s1_price
+                                    SELECT e.`No`, SUM(ABS(p.crate_price)) AS crate_price
                                     FROM empty_return_s_1 AS e
                                     LEFT JOIN products AS p ON e.Product_ID = p.Product_ID
                                     GROUP BY e.`No`
@@ -147,13 +147,13 @@ $s = mysqli_fetch_array($sql);
                         <tr>
                             <td><?php echo htmlspecialchars((string)$f['No']); ?></td>
                             <td><?php echo $showDay; ?></td>
-                            <td><?php echo number_format((float)$f['s1_price']); ?></td>
+                            <td><?php echo number_format((float)$f['crate_price']); ?></td>
                             <td>
                                 <button type="button" class="btn btn-sm btn-success btn-select"
                                         data-dismiss="modal"
                                         data-no="<?php echo htmlspecialchars((string)$f['No']); ?>"
                                         data-order-date="<?php echo $isoDay; ?>"
-                                        data-s1-price="<?php echo htmlspecialchars((string)$f['s1_price']); ?>">
+                                        data-s1-price="<?php echo htmlspecialchars((string)$f['crate_price']); ?>">
                                     ເລືອກ
                                 </button>
                             </td>

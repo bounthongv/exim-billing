@@ -54,9 +54,9 @@ function e($v) {
             <td>ວັນທີ<br><input type="date" class="form-control" name="from_date" id="from_date" value="<?php echo date("Y-m-d"); ?>"></td>
             <td>ຫາ<br><input type="date" class="form-control" name="to_date" id="to_date" value="<?php echo date("Y-m-d"); ?>"></td>
             <td><br><button type="button" class="btn btn-info" id="search_product"><i class="fa fa-search"></i> ຄົ້ນຫາ</button></td>
-
+<?php /*
             <td><br><button type="button" class="btn btn-warning" id="print">ພິມ</button></td>
-
+*/ ?>
         </tr>
     </table>
 
@@ -68,6 +68,9 @@ function e($v) {
                 <th>No.</th>
                 <th>Date</th>
                 <th>Delivery Date</th>
+                <th>ມູນຄ່າ</th>
+                <th>Empties</th>
+                <th></th>
                 <th>ແກ້ໄຂ</th>
                 <th>ພິມ</th>
                 <th>ລຶບ</th>
@@ -77,15 +80,17 @@ function e($v) {
             <?php
             // ແຖວຫົວ: 1 ແຖວຕໍ່ 1 ເລກ PO (ເລືອກແຖວທຳອິດຂອງແຕ່ລະ No ແບບບໍ່ໃຊ້ GROUP BY
             // ເພື່ອບໍ່ໃຫ້ error ກັບ ONLY_FULL_GROUP_BY ຂອງ MySQL 5.7+)
-            $sql = mysqli_query($con, "SELECT po.*, p.Product_Name, p.Unit
+            $sql = mysqli_query($con, "SELECT po.*, p.Product_Name, p.Unit,sum(po.Quantity*po.Unit_Price)as crate_price,sum(po.Empties) as sum_Empties
+            ,sum(po.Quantity*po.Unit_Price)+sum(po.Empties) as total
                 FROM Purchase_order po
                 LEFT JOIN products p ON p.Product_ID = po.Product_ID
-                WHERE po.Id = (SELECT MIN(x.Id) FROM Purchase_order x WHERE x.No = po.No)
-                ORDER BY po.No DESC
+               /* WHERE po.Id = (SELECT MIN(x.Id) FROM Purchase_order x WHERE x.No = po.No)*/
+                GROUP BY po.No
+                ORDER BY po.No ASC
             ");
 
             // ຕຽມ statement ຂອງຕາຕະລາງລູກຄັ້ງດຽວ ແລ້ວໃຊ້ຊ້ຳ (ບໍ່ prepare ໃນ loop)
-            $stmt = mysqli_prepare($con, "SELECT po.*, p.Product_Name, p.Unit
+            $stmt = mysqli_prepare($con, "SELECT po.*, p.Product_Name, p.Unit, p.crate_price
                 FROM Purchase_order po
                 LEFT JOIN products p ON p.Product_ID = po.Product_ID
                 WHERE po.No = ?
@@ -105,7 +110,11 @@ function e($v) {
                 <td><?php echo e($no); ?></td>
                 <td><?php $Date=date_create($s['Date']);echo date_format($Date,"d/m/Y"); ?></td>
                 <td><?php $Delivery_date=date_create($s['Delivery_date']);echo date_format($Delivery_date,"d/m/Y"); ?></td>
-   
+                <td align="right"><?php echo number_format($s['crate_price']); ?></td>
+                <td align="right"><?php echo number_format($s['sum_Empties']); ?></td>
+                <td align="right"><?php echo number_format($s['total']); ?></td>
+
+
                 <td><a href="edit_po.php?No=<?php echo urlencode($s['No']); ?>&Id=<?php echo urlencode($s['Id']); ?>"><button type="button" class="btn btn-warning">ແກ້ໄຂ</button></a></td>
                 <td><button type="button" class="btn btn-warning print_class" value="<?php echo e($s['No']); ?>">ພິມ</button></td>
                 <td><a href="delete_Purchase_order.php?Id=<?php echo $s['id'];?>"><button type="button" class="btn btn btn-danger">ລຶບ</button></a></td>
@@ -125,6 +134,7 @@ function e($v) {
                             <th>Unit Price</th>
                             <th>Amount</th>
                             <th>Empties</th>
+           
                             <th>Remark</th>
                         </tr>
                         <?php while ($c = mysqli_fetch_assoc($child)) { ?>
@@ -132,17 +142,30 @@ function e($v) {
                             <td><?php echo e($c['Product_ID']); ?></td>
                             <td><?php echo e($c['Product_Name']); ?></td>
                             <td><?php echo e($c['Unit']); ?></td>
-                            <td><?php echo e($c['Quantity']); ?></td>
-                            <td><?php echo e($c['Unit_Price']); ?></td>
-                            <td><?php echo e($c['Amount']); ?></td>
-                            <td><?php echo e($c['Empties']); ?></td>
+                            <td align="right"><?php echo e($c['Quantity']); ?></td>
+                            <td align="right"><?php echo @number_format($c['Unit_Price']); ?></td>
+                            <td align="right"><?php echo @number_format($c['Amount']); ?></td>
+                            <td align="right"><?php echo @number_format($c['Empties']); ?></td>
+          
                             <td><?php echo e($c['Remark']); ?></td>
                         </tr>
                         <?php } ?>
                     </table>
                 </td>
             </tr>
-            <?php } ?>
+            <?php 
+            $crate_price+=$s['crate_price'];
+            $sum_Empties+=$s['sum_Empties'];
+            $total+=$s['total'];
+            } ?>
+
+<tr>
+<td colspan="4"></td>
+<td align="right"><?php echo @number_format($crate_price); ?></td>
+<td align="right"><?php echo @number_format($sum_Empties); ?></td>
+<td align="right"><?php echo @number_format($total); ?></td>
+</tr>
+
         </table>
 
     </div>

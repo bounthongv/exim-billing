@@ -19,7 +19,7 @@ $sections = array(
         'title' => 'YO:ລາຍການມູນຄ່າຊື້ເບຍ',
         'sum'   => 'ລວມມູນຄ່າຊື້ເບຍ',
         'sign'  => 1,
-        'sql'   => "SELECT o.`No`, o.`Date` AS doc_date, SUM(ABS(p.s1_price)) AS amount
+        'sql'   => "SELECT o.`No`, o.`Date` AS doc_date, SUM(ABS(o.Quantity*o.Unit_Price))+sum(o.Empties) AS amount
                     FROM Purchase_order o
                     LEFT JOIN products p ON o.Product_ID = p.Product_ID
                     WHERE o.`Date` <= '$to_date'
@@ -32,7 +32,7 @@ $sections = array(
         'sql'   => "SELECT e.`No`, e.Order_Date AS doc_date, i.amount
                     FROM empty_return e
                     LEFT JOIN (
-                        SELECT s.`No`, SUM(ABS(p.s1_price)) AS amount
+                        SELECT s.`No`, SUM(ABS(p.crate_price)) AS amount
                         FROM empty_return_s_1 s
                         LEFT JOIN products p ON s.Product_ID = p.Product_ID
                         GROUP BY s.`No`

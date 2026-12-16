@@ -188,8 +188,10 @@ echo 'ລາຍການຈ່າຍເງິນຄ່າເບຍ';
          
             <td><br><button type="button" class="btn btn-info" id="search_product"><i class="fa fa-search"></i> ຄົ້ນຫາ</button></td>
 
-
+<?php /*
             <td><br><button type="button" class="btn btn-warning" id="print">ພິມ</button></td>
+*/ ?>
+
 </tr>
 </table>
 

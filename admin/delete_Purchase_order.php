@@ -17,7 +17,7 @@ $sad=mysqli_query($con,"DELETE FROM Purchase_order WHERE `No`='$No'");
 
     if ($sad) {
     echo "<script>
-            alert('ບັນທືກສຳເລັດ!');
+            alert('ລຶບສຳເລັດ!');
             window.location.href = 'PO.php';
           </script>";
 } else {
